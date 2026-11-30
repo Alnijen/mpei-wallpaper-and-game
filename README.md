@@ -84,7 +84,7 @@ mpei-wallpaper-and-game/
 
 ### Запуск и сборка под разные платформы
 
-- **Быстрый запуск без установки:** откройте `www/index.html` в любом браузере или импортируйте `www/project.json` напрямую в **Wallpaper Engine**.
+- **Быстрый запуск на ПК и телефонах Android / iOS (без установки):** скачайте `mpei-single.html` в разделе **Releases** (или откройте `www/index.html`) в любом браузере на компьютере или смартфоне. При открытии по веб-ссылке приложение можно установить иконкой на главный экран Android через меню браузера *«Добавить на гл. экран»* (работает офлайн в полноэкранном режиме). Импорт живых обоев на рабочий стол ПК (и передача в мобильное приложение **Wallpaper Engine** на Android) доступен через файл `www/project.json`.
 - **Установка пакетов для сборки** (требуется [Node.js LTS](https://nodejs.org/)):
   ```bash
   npm install
@@ -191,7 +191,7 @@ mpei-wallpaper-and-game/
 
 ### Running & Building for Platforms
 
-- **Quick Start (No Installation):** open `www/index.html` in any browser or import `www/project.json` directly into **Wallpaper Engine**.
+- **Quick Start on PC & Android / iOS Phones (No Installation):** download `mpei-single.html` from **Releases** (or open `www/index.html`) in any desktop or mobile browser. When opened via web link, you can install it as an offline fullscreen app icon on Android via the browser menu (*"Add to Home screen"*). For desktop live wallpapers (and syncing to the **Wallpaper Engine** Android companion app), import `www/project.json` into Wallpaper Engine.
 - **Install Build Packages** (requires [Node.js LTS](https://nodejs.org/)):
   ```bash
   npm install
