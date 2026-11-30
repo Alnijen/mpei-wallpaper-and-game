@@ -108,6 +108,8 @@ mpei-wallpaper-and-game/
 
 ### Автор, использование ИИ и лицензия
 
+> *Проект создан представителем третьего поколения семьи выпускников МЭИ как признание в любви и благодарность родному институту. Отдельное спасибо близким за идеи и помощь в тестировании.*
+
 Идея, геймдизайн, режиссура сцен и отбор материалов — **Alnijen**.  
 Разработано с применением ИИ (написание кода, процедурная отрисовка пиксель-арта и синтез звука YM2612/SN76489).
 
@@ -212,6 +214,8 @@ mpei-wallpaper-and-game/
   ```
 
 ### Author, AI Disclosure & License
+
+> *This project was created by a third-generation member of a family of MPEI graduates as an expression of love and gratitude to the institute. Special thanks to those closest to me for their ideas and help with testing.*
 
 Concept, game design, scene direction, and curation by **Alnijen**.  
 Developed with AI assistance (code implementation, procedural pixel-art rendering, and YM2612/SN76489 audio synthesis).
