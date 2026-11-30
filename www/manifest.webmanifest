@@ -1,0 +1,25 @@
+{
+  "name": "МЭИ — Спаси здание и Живые обои",
+  "short_name": "МЭИ",
+  "description": "Интерактивная панорама главного корпуса МЭИ и аркада Стройнадзора (YM2612 + SN76489)",
+  "lang": "ru",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#080c14",
+  "theme_color": "#080c14",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

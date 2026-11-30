@@ -1,0 +1,47 @@
+{
+  "name": "mpei-save-the-building",
+  "version": "1.0.0",
+  "description": "Главный корпус МЭИ — игра «Спаси здание» и живые обои (YM2612 + SN76489)",
+  "author": "Alnijen",
+  "main": "electron-main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win portable nsis",
+    "cap:add:android": "npx cap add android",
+    "cap:sync": "npx cap sync",
+    "cap:open:android": "npx cap open android",
+    "bundle:single": "node scripts/build-single.js"
+  },
+  "build": {
+    "appId": "ru.alnijen.mpei",
+    "productName": "МЭИ — Спаси здание",
+    "files": [
+      "electron-main.js",
+      "www/**/*"
+    ],
+    "win": {
+      "icon": "www/icons/icon.ico",
+      "target": [
+        "portable",
+        "nsis"
+      ]
+    },
+    "portable": {
+      "artifactName": "MPEI-Portable-${version}.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "MPEI-Setup-${version}.exe"
+    }
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2",
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  }
+}

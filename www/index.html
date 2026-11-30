@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#080c14">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="МЭИ">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>МЭИ — Спаси здание и Живые обои</title>
+
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="wallpaper-stage">
+    <div class="screen-frame">
+      <canvas id="sceneCanvas" width="640" height="360"></canvas>
+      <div id="crtOverlay" class="crt-scanlines"></div>
+
+      <!-- Меню настроек атмосферы (вызывается кликом по часам МЭИ) -->
+      <div id="settingsOverlay" class="doc-overlay is-hidden">
+        <div class="paper-sheet" id="settingsSheet">
+          <div class="paper-inner">
+            <div class="paper-top-meta">
+              <span>ГЛАВНЫЙ КОРПУС МЭИ</span>
+              <span>КРАСНОКАЗАРМЕННАЯ, 17</span>
+            </div>
+            <hr class="paper-hr-double">
+
+            <div class="paper-title-block">
+              <h2 class="paper-title">ПАРАМЕТРЫ АТМОСФЕРЫ</h2>
+            </div>
+
+			<!-- 0. Разрешение / Формат экрана -->
+            <div class="track-bar">
+              <span class="track-label" id="aspectNameLabel">ЭКРАН: АВТО</span>
+              <div class="track-btns" role="group" aria-label="Формат экрана">
+                <button type="button" class="env-chip is-active" data-aspect="-1">АВТО</button>
+                <button type="button" class="env-chip" data-aspect="0">16:9</button>
+                <button type="button" class="env-chip" data-aspect="1">16:10</button>
+                <button type="button" class="env-chip" data-aspect="2">21:9</button>
+                <button type="button" class="env-chip" data-aspect="3">4:3</button>
+                <button type="button" class="env-chip" data-aspect="4">9:19.5</button>
+                <button type="button" class="env-chip" data-aspect="5">9:20</button>
+              </div>
+            </div>
+
+            <!-- 1. Время года -->
+            <div class="track-bar">
+              <span class="track-label" id="seasonNameLabel">СЕЗОН: ЗИМА</span>
+              <div class="track-btns" role="group" aria-label="Выбор сезона">
+                <button type="button" class="env-chip" data-season="0">ЛЕТ</button>
+                <button type="button" class="env-chip" data-season="1">ОСН</button>
+                <button type="button" class="env-chip is-active" data-season="2">ЗИМ</button>
+                <button type="button" class="env-chip" data-season="3">ВЕС</button>
+              </div>
+            </div>
+
+            <!-- 2. Время суток -->
+            <div class="track-bar">
+              <span class="track-label" id="dayTimeNameLabel">СУТКИ: ДЕНЬ</span>
+              <div class="track-btns" role="group" aria-label="Время суток">
+                <button type="button" class="env-chip is-active" data-night="0">ДЕНЬ</button>
+                <button type="button" class="env-chip" data-night="1">НОЧЬ</button>
+                <button type="button" class="env-chip" data-night="2">АВТО</button>
+              </div>
+            </div>
+
+            <!-- Реалистичная смена сезона и суток по календарю и часам -->
+            <button id="realisticModeBtn" type="button" class="paper-toggle" style="margin-bottom: 4px;">
+              <span>Реалистично (сезон и сутки):</span>
+              <strong id="realisticStateLabel">ВЫКЛ</strong>
+            </button>
+
+            <!-- 3. Погода -->
+            <div class="track-bar">
+              <span class="track-label" id="weatherNameLabel">ПОГОДА: ЯСНО</span>
+              <div class="track-btns" role="group" aria-label="Погода">
+                <button type="button" class="env-chip is-active" data-precip="0">ЯСНО</button>
+                <button type="button" class="env-chip" data-precip="1" id="precipBtnLabel">СНЕГ</button>
+              </div>
+            </div>
+
+			<!-- 4. Количество прохожих -->
+            <div class="slider-bar">
+              <span class="track-label">ПРОХОЖИЕ:</span>
+              <input type="range" id="pedRange" class="paper-range" min="0" max="60" step="1" value="26">
+              <input type="number" id="pedInput" class="paper-num-input" min="0" max="60" step="1" value="26">
+            </div>
+
+            <!-- 5. Количество курящих -->
+            <div class="slider-bar">
+              <span class="track-label">КУРЯЩИЕ:</span>
+              <input type="range" id="smokerRange" class="paper-range" min="0" max="30" step="1" value="13">
+              <input type="number" id="smokerInput" class="paper-num-input" min="0" max="30" step="1" value="13">
+            </div>
+
+            <!-- 6. Количество авто (в каждую сторону) -->
+            <div class="slider-bar">
+              <span class="track-label">АВТО (ПОТОК):</span>
+              <input type="range" id="carRange" class="paper-range" min="0" max="20" step="1" value="10">
+              <input type="number" id="carInput" class="paper-num-input" min="0" max="20" step="1" value="10">
+            </div>
+
+			<!-- 7. Количество велосипедов и электросамокатов (кроме зимы) -->
+            <div class="slider-bar" id="riderSliderBar">
+              <span class="track-label">ВЕЛО / САМОКАТЫ:</span>
+              <input type="range" id="riderRange" class="paper-range" min="0" max="15" step="1" value="4">
+              <input type="number" id="riderInput" class="paper-num-input" min="0" max="15" step="1" value="4">
+            </div>
+
+            <!-- CRT-сканлайны -->
+            <button id="crtToggleBtn" type="button" class="paper-toggle">
+              <span>CRT (сканлайны):</span>
+              <strong id="crtStateLabel">ВКЛ</strong>
+            </button>
+
+            <!-- Звуки эффектов (в режиме игры) -->
+            <button id="settingsSfxToggle" type="button" class="paper-toggle">
+              <span>Звуки ремонта:</span>
+              <strong id="settingsSfxState">ВКЛ</strong>
+            </button>
+
+            <!-- Единый выбор музыкального FM-трека (14 треков в 2 ровных ряда) -->
+            <div class="track-bar" id="unifiedMusicBar" style="margin-top: 6px;">
+              <div class="music-header-row">
+                <span class="track-label" id="unifiedMusicLabel">ТРЕК 1: АВРАЛ</span>
+                <button type="button" class="env-chip" id="musicOffChip">ВЫКЛ</button>
+              </div>
+              <div class="track-btns" role="group" aria-label="Выбор трека">
+                <button type="button" class="env-chip is-active" data-umusic="0">1</button>
+                <button type="button" class="env-chip" data-umusic="1">2</button>
+                <button type="button" class="env-chip" data-umusic="2">3</button>
+                <button type="button" class="env-chip" data-umusic="3">4</button>
+                <button type="button" class="env-chip" data-umusic="4">5</button>
+                <button type="button" class="env-chip" data-umusic="5">6</button>
+                <button type="button" class="env-chip" data-umusic="6">7</button>
+                <button type="button" class="env-chip" data-umusic="7">8</button>
+                <button type="button" class="env-chip" data-umusic="8">9</button>
+                <button type="button" class="env-chip" data-umusic="9">10</button>
+                <button type="button" class="env-chip" data-umusic="10">11</button>
+                <button type="button" class="env-chip" data-umusic="11">12</button>
+                <button type="button" class="env-chip" data-umusic="12">13</button>
+                <button type="button" class="env-chip" data-umusic="13">14</button>
+              </div>
+            </div>
+
+            <button id="switchToGameBtn" type="button" class="paper-btn paper-btn-secondary">НАРЯД-ДОПУСК (ИГРА)</button>
+            <button id="closeSettingsBtn" type="button" class="paper-btn">СКРЫТЬ</button>
+
+            <div class="author-edge">
+              <span>клавиши: T / N / R / C</span>
+              <span>автор: <strong style="color:#1c1e22;">Alnijen</strong></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1. СТАРТОВОЕ МЕНЮ — «НАРЯД-ДОПУСК № 16-МЭИ» -->
+      <div id="startOverlay" class="doc-overlay is-hidden">
+        <div class="paper-sheet">
+          <div class="paper-inner">
+            <div class="paper-top-meta">
+              <span>СТРОЙНАДЗОР</span>
+              <span style="text-transform: none; font-weight: 700;">Alnijen</span>
+            </div>
+            <hr class="paper-hr-double">
+
+            <div class="paper-title-block">
+              <h1 class="paper-title">НАРЯД-ДОПУСК № 16-МЭИ</h1>
+              <div class="paper-subtitle">СПАСИ ЗДАНИЕ</div>
+            </div>
+            <hr class="paper-hr">
+
+            <p class="paper-field">
+              <strong>Задача:</strong> Удерживай колонны главного корпуса МЭИ и отбивай каской падающую лепнину!
+            </p>
+
+            <div class="paper-box">
+              <div class="paper-box-title">Управление:</div>
+              <div class="paper-box-row">• Тап по колонне или свайп влево/вправо</div>
+              <div class="paper-box-row" id="startKeysHint">• Клавиши <span class="kbd-paper">1</span>–<span class="kbd-paper">6</span>, <span class="kbd-paper">A</span><span class="kbd-paper">S</span><span class="kbd-paper">D</span><span class="kbd-paper">F</span><span class="kbd-paper">G</span><span class="kbd-paper">H</span> или <span class="kbd-paper">←</span><span class="kbd-paper">→</span></div>
+              <div class="paper-box-row">• Пауза: <span class="kbd-paper">ESC</span> / <span class="kbd-paper">P</span> / <span class="kbd-paper">||</span> в углу</div>
+            </div>
+
+            <!-- 4 уровня сложности -->
+            <div class="track-bar">
+              <span class="track-label" id="startDiffName">ДОЛЖНОСТЬ: ИНЖЕНЕР</span>
+              <div class="track-btns" role="group" aria-label="Сложность">
+                <button type="button" class="diff-chip" data-diff="0">СТАЖЁР</button>
+                <button type="button" class="diff-chip is-active" data-diff="1">ИНЖЕНЕР</button>
+                <button type="button" class="diff-chip" data-diff="2">ГЛ. ИНЖ</button>
+                <button type="button" class="diff-chip" data-diff="3">СВОЯ</button>
+              </div>
+            </div>
+
+            <!-- Включение/выключение камнепада -->
+            <button id="rockfallToggleBtn" type="button" class="paper-toggle">
+              <span id="rockfallDescLabel">Камнепад (допуск ЧП: 3):</span>
+              <strong id="rockfallStateLabel">ВЫКЛ</strong>
+            </button>
+
+            <!-- Ручные настройки для «Сам себе начальник» -->
+            <div id="customDiffPanel" class="custom-diff-panel is-hidden">
+              <div class="track-bar" style="margin-top:2px;">
+                <span class="track-label">РАБОЧИЕ КОЛОННЫ:</span>
+                <div class="track-btns">
+                  <button type="button" class="env-chip" data-custcols="4">4 КОЛ.</button>
+                  <button type="button" class="env-chip is-active" data-custcols="6">6 КОЛ.</button>
+                </div>
+              </div>
+
+              <div class="slider-bar">
+                <span class="track-label">УСКОРЕНИЕ (С):</span>
+                <input type="range" id="custStepRange" class="paper-range" min="3" max="15" step="0.5" value="6">
+                <input type="number" id="custStepInput" class="paper-num-input" min="3" max="15" step="0.5" value="6">
+              </div>
+
+              <div class="slider-bar">
+                <span class="track-label">ДОПУСК ЧП:</span>
+                <input type="range" id="custAllowRange" class="paper-range" min="0" max="10" step="1" value="3">
+                <input type="number" id="custAllowInput" class="paper-num-input" min="0" max="10" step="1" value="3">
+              </div>
+
+              <div class="slider-bar">
+                <span class="track-label">БОНУСЫ:</span>
+                <input type="range" id="custBonusRange" class="paper-range" min="0" max="10" step="1" value="5">
+                <input type="number" id="custBonusInput" class="paper-num-input" min="0" max="10" step="1" value="5">
+              </div>
+
+              <button id="helmetStunBtn" type="button" class="paper-toggle">
+                <span>Оглушение каской (0.5с):</span>
+                <strong id="helmetStunState">ВЫКЛ</strong>
+              </button>
+            </div>
+
+            <button id="openAtmosFromStartBtn" type="button" class="paper-btn paper-btn-secondary">
+              НАСТРОЙКИ
+            </button>
+
+            <button id="enterWallpaperBtn" type="button" class="paper-btn paper-btn-secondary">
+              РЕЖИМ ЖИВЫХ ОБОЕВ (БЕЗ ИГРЫ)
+            </button>
+
+            <div style="margin-top: 7px; position: relative;">
+              <button id="startBtn" type="button" class="stamp-zone-btn">
+                <span>ПРИСТУПИТЬ</span>
+                <span id="startStamp" class="rect-ink-stamp">ДОПУЩЕН</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. МЕНЮ ПАУЗЫ — «ОБЕД НА ОБЪЕКТЕ» -->
+      <div id="pauseOverlay" class="doc-overlay is-hidden">
+        <div class="paper-sheet">
+          <div class="paper-inner">
+            <div class="paper-top-meta">
+              <span>ТАБЕЛЬ СМЕНЫ</span>
+              <span>СЛУЖЕБНАЯ ЗАПИСКА</span>
+            </div>
+            <hr class="paper-hr-double">
+
+            <div class="paper-title-block">
+              <h2 class="paper-title">ОБЕД НА ОБЪЕКТЕ</h2>
+              <div class="paper-note">Работы временно приостановлены</div>
+            </div>
+            <hr class="paper-hr">
+
+            <button id="openAtmosFromPauseBtn" type="button" class="paper-btn paper-btn-secondary">НАСТРОЙКИ</button>
+            <button id="toMenuBtn" type="button" class="paper-btn paper-btn-secondary">НАРЯД-ДОПУСК</button>
+            <button id="resumeBtn" type="button" class="paper-btn">ПРОДОЛЖИТЬ СМЕНУ</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. ЭКРАН ПРОИГРЫША — «СУДЕБНАЯ ПОВЕСТКА» -->
+      <div id="gameOverOverlay" class="doc-overlay is-hidden">
+        <div class="paper-sheet">
+          <div class="paper-inner">
+            <div class="paper-top-meta">
+              <span>АРБИТРАЖНЫЙ СУД г. МОСКВЫ</span>
+              <span>ДЕЛО № А40-МЭИ</span>
+            </div>
+            <hr class="paper-hr-double">
+
+            <div class="paper-title-block">
+              <h2 class="paper-title paper-title-red">СУДЕБНАЯ ПОВЕСТКА</h2>
+              <div class="paper-note">О вызове ответчика по факту ЧП</div>
+            </div>
+            <hr class="paper-hr">
+
+            <div style="margin: 4px 0;">
+              <p class="paper-field">
+                <span style="color:#575247;">Ответчик:</span>
+                <strong style="color:#8f1414;"> ООО «Покажи Им Крышу»</strong>
+              </p>
+              <p class="paper-field">
+                <span style="color:#575247;">Объект:</span>
+                <strong> Главный корпус МЭИ</strong>
+              </p>
+              <p class="paper-field">
+                <span style="color:#575247;">Суть дела:</span>
+                <span id="summonsReason"> Обрушение фасадной колонны и крыши здания.</span>
+              </p>
+            </div>
+
+            <div class="summons-stats">
+              <div class="summons-stat-cell">
+                <div class="stat-k">Счёт</div>
+                <div id="summonsScore" class="stat-v">0</div>
+              </div>
+              <div class="summons-stat-cell">
+                <div class="stat-k">Время</div>
+                <div id="summonsTime" class="stat-v">00:00</div>
+              </div>
+              <div class="summons-stat-cell">
+                <div class="stat-k">Рекорд</div>
+                <div id="summonsBest" class="stat-v stat-v-red">0</div>
+              </div>
+            </div>
+
+            <div id="newRecordTag" class="new-record-tag is-hidden">
+              ★ НОВЫЙ РЕКОРД СМЕНЫ ★
+            </div>
+
+            <div class="court-seal" aria-hidden="true">
+              АРБИТРАЖНЫЙ<br>СУД<br>г. МОСКВЫ
+            </div>
+
+            <button id="summonsToMenuBtn" type="button" class="paper-btn paper-btn-secondary">
+              В НАРЯД-ДОПУСК
+            </button>
+
+            <div style="margin-top: 7px; position: relative;">
+              <button id="appealBtn" type="button" class="stamp-zone-btn">
+                <span>ОБЖАЛОВАТЬ</span>
+                <span id="appealStamp" class="rect-ink-stamp" aria-hidden="true">ОБЖАЛОВАНО</span>
+              </button>
+            </div>
+
+            <div class="foreman-sign">
+              <span>Секретарь суда: <strong style="color:#1c1e22;">Alnijen</strong></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модули приложения (подключены без ES-импортов для работы и локально, и в Electron/Capacitor) -->
+  <script src="js/constants.js"></script>
+  <script src="js/audio-engine.js"></script>
+  <script src="js/tracks.js"></script>
+  <script src="js/scene-core.js"></script>
+  <script src="js/scene-render.js"></script>
+  <script src="js/scene-crowd.js"></script>
+  <script src="js/game-engine.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "appId": "ru.alnijen.mpei",
+  "appName": "МЭИ",
+  "webDir": "www",
+  "backgroundColor": "#080c14",
+  "android": {
+    "allowMixedContent": true
+  }
+}
